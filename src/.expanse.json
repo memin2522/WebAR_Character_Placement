@@ -1,0 +1,151 @@
+{
+  "objects": {
+    "680e15f0-9aae-40bf-a172-9702088029f8": {
+      "id": "680e15f0-9aae-40bf-a172-9702088029f8",
+      "name": "Camera",
+      "camera": {
+        "type": "perspective",
+        "xr": {
+          "desktop": "3D",
+          "xrCameraType": "world",
+          "headset": "disabled",
+          "phone": "AR",
+          "world": {
+            "disableWorldTracking": false
+          }
+        }
+      },
+      "components": {},
+      "geometry": null,
+      "material": null,
+      "position": [
+        0,
+        1.6,
+        3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "parentId": "58293129-eef6-4ed9-b3f7-6dab5911540f",
+      "order": 0.1
+    },
+    "a7fb6618-04d1-44cd-8d97-6c4e71293af4": {
+      "id": "a7fb6618-04d1-44cd-8d97-6c4e71293af4",
+      "name": "Ambient Light",
+      "light": {
+        "type": "ambient",
+        "intensity": 0.6
+      },
+      "components": {},
+      "geometry": null,
+      "material": null,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "parentId": "58293129-eef6-4ed9-b3f7-6dab5911540f",
+      "order": 0.2
+    },
+    "702fab2a-9079-41d1-8696-6f3f302d303e": {
+      "id": "702fab2a-9079-41d1-8696-6f3f302d303e",
+      "name": "Directional Light",
+      "light": {
+        "type": "directional",
+        "intensity": 0.8
+      },
+      "components": {},
+      "geometry": null,
+      "material": null,
+      "position": [
+        1,
+        4,
+        3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "parentId": "58293129-eef6-4ed9-b3f7-6dab5911540f",
+      "order": 0.3
+    },
+    "d39bb06f-e3c8-4678-a554-8caad3d1f3ed": {
+      "id": "d39bb06f-e3c8-4678-a554-8caad3d1f3ed",
+      "name": "Character",
+      "gltfModel": {
+        "src": {
+          "type": "asset",
+          "asset": "assets/character.glb"
+        },
+        "animationClip": "Idle",
+        "loop": true
+      },
+      "components": {
+        "f3a9c1d2-4b5e-6789-abcd-ef0123456789": {
+          "id": "f3a9c1d2-4b5e-6789-abcd-ef0123456789",
+          "name": "character-gesture-controls",
+          "parameters": {}
+        },
+        "b1e7c2a4-1f3d-4a6b-9c8e-2d5f7a9b0c11": {
+          "id": "b1e7c2a4-1f3d-4a6b-9c8e-2d5f7a9b0c11",
+          "name": "character-animation-switcher",
+          "parameters": {}
+        }
+      },
+      "geometry": null,
+      "material": null,
+      "position": [
+        0,
+        0,
+        -2
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "parentId": "58293129-eef6-4ed9-b3f7-6dab5911540f",
+      "order": 0.4
+    }
+  },
+  "spaces": {
+    "58293129-eef6-4ed9-b3f7-6dab5911540f": {
+      "id": "58293129-eef6-4ed9-b3f7-6dab5911540f",
+      "name": "Default Space",
+      "activeCamera": "680e15f0-9aae-40bf-a172-9702088029f8"
+    }
+  },
+  "entrySpaceId": "58293129-eef6-4ed9-b3f7-6dab5911540f"
+}

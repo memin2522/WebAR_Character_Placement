@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+
+  <title>WebAR Character Placement</title>
+  <meta itemprop="name" content="WebAR Character Placement">
+  <meta name="twitter:title" content="WebAR Character Placement">
+  <meta property="og:title" content="WebAR Character Placement">
+  <meta property="og:site_name" content="WebAR Character Placement">
+  <meta name="description" content="Coloca un personaje 3D en tu espacio, muévelo y cambia sus animaciones.">
+  <meta itemprop="description" content="Coloca un personaje 3D en tu espacio, muévelo y cambia sus animaciones.">
+  <meta property="og:description" content="Coloca un personaje 3D en tu espacio, muévelo y cambia sus animaciones.">
+  <meta name="twitter:description" content="Coloca un personaje 3D en tu espacio, muévelo y cambia sus animaciones.">
+  <script crossorigin="anonymous" src="./external/runtime/runtime.js"></script>
+  <script crossorigin="anonymous" src="./external/xr/xr.js" async="true" data-preload-chunks="slam">
+  </script>
+
+  <style>
+    :root {
+      --ui-fg: #ffffff;
+      --ui-glass: rgba(18, 18, 24, 0.55);
+      --ui-stroke: rgba(255, 255, 255, 0.22);
+      /* Color de acento de la interfaz (botón Next y joystick): cámbialo aquí */
+      --ui-accent: #FFFF00;
+      --ui-accent-fg: #000000;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    
+    #ui-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+  
+    .facing {
+      pointer-events: auto;
+      position: absolute;
+      top: calc(14px + env(safe-area-inset-top));
+      right: calc(14px + env(safe-area-inset-right));
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      background: var(--ui-glass);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      backdrop-filter: blur(14px) saturate(140%);
+      border: 1px solid var(--ui-stroke);
+      border-radius: 14px;
+      padding: 7px 12px;
+    }
+
+    .facing-label {
+      font-size: 9px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.6);
+      font-weight: 600;
+    }
+
+    #facing-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: 0;
+      color: var(--ui-fg);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 16px 0 0;
+      margin: 0;
+      outline: none;
+    }
+
+    #facing-select option {
+      color: #111;
+      background: #fff;
+    }
+
+    .facing::after {
+      content: "";
+      position: absolute;
+      right: 11px;
+      bottom: 12px;
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid rgba(255, 255, 255, 0.75);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.75);
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+
+    /* ---------- Joystick ---------- */
+    #joystick {
+      pointer-events: auto;
+      position: absolute;
+      right: calc(22px + env(safe-area-inset-right));
+      bottom: calc(28px + env(safe-area-inset-bottom));
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(18, 18, 24, 0.38);
+      border: 1px solid var(--ui-stroke);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      touch-action: none;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.25);
+    }
+
+    #joystick::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, transparent 60%, rgba(255, 255, 255, 0.05) 61%, transparent 62%);
+    }
+
+    #joystick-thumb {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--ui-accent);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transform: translate(-50%, -50%);
+      will-change: transform;
+    }
+
+    #joystick.returning #joystick-thumb {
+      transition: transform 0.12s ease-out;
+    }
+
+    #joystick-label {
+      position: absolute;
+      left: 50%;
+      bottom: -20px;
+      transform: translateX(-50%);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.55);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* ---------- Next button (bottom-right) ---------- */
+    #next-btn {
+      pointer-events: auto;
+      position: absolute;
+      left: calc(18px + env(safe-area-inset-left));
+      top: calc(16px + env(safe-area-inset-top));
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 54px;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 27px;
+      color: var(--ui-accent-fg);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: var(--ui-accent);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease, filter 0.12s ease;
+      touch-action: manipulation;
+    }
+
+    #next-btn:active {
+      transform: scale(0.95);
+      filter: brightness(0.94);
+    }
+
+    #next-btn svg {
+      width: 17px;
+      height: 17px;
+      flex: none;
+    }
+
+    /* ---------- Hint ---------- */
+    #hint {
+      position: absolute;
+      left: calc(18px + env(safe-area-inset-left));
+      bottom: calc(30px + env(safe-area-inset-bottom));
+      max-width: 44vw;
+      padding: 9px 14px;
+      border-radius: 16px;
+      background: var(--ui-glass);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--ui-stroke);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.35;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="ui-overlay">
+    <div id="hint">Joystick para mover · Pellizca para escalar</div>
+
+    <label class="facing">
+      <span class="facing-label">Mirando hacia</span>
+      <select id="facing-select">
+        <option value="0">Adelante</option>
+        <option value="45">Adelante derecha</option>
+        <option value="90">Derecha</option>
+        <option value="135">Espalda derecha</option>
+        <option value="180">Espalda</option>
+        <option value="225">Espalda izquierda</option>
+        <option value="270">Izquierda</option>
+        <option value="315">Adelante izquierda</option>
+      </select>
+    </label>
+
+    <div id="joystick">
+      <div id="joystick-thumb"></div>
+      <span id="joystick-label">Mover</span>
+    </div>
+
+    <button id="next-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <polyline points="13 17 18 12 13 7"></polyline>
+        <polyline points="6 17 11 12 6 7"></polyline>
+      </svg>
+      Next
+    </button>
+  </div>
+
+  <script src="bundle.js"></script>
+</body>
+
+</html>

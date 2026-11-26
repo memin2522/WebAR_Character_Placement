@@ -1,0 +1,36 @@
+{
+  "name": "webar-character-placement",
+  "version": "1.0.0",
+  "description": "WebAR app that places an animated 3D character in the real world and lets the user move, scale, turn and animate it.",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "node ./node_modules/webpack/bin/webpack.js --config config/webpack.config.js",
+    "serve": "node ./node_modules/webpack-dev-server/bin/webpack-dev-server.js --mode=development --config config/webpack.config.js",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@babel/parser": "7.29.7",
+    "@babel/preset-env": "7.29.7",
+    "@babel/runtime": "7.29.7",
+    "@types/node": "16.18.126",
+    "babel-loader": "9.2.1",
+    "chokidar": "5.0.0",
+    "copy-webpack-plugin": "13.0.1",
+    "html-webpack-plugin": "5.6.7",
+    "ts-essentials": "9.4.2",
+    "ts-loader": "9.6.2",
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3",
+    "webpack": "5.108.4",
+    "webpack-cli": "5.1.4",
+    "webpack-dev-server": "4.15.2",
+    "webpack-virtual-modules": "0.6.2"
+  },
+  "dependencies": {
+    "@8thwall/ecs": "3.2.1",
+    "@8thwall/engine-binary": "1.0.0"
+  }
+}
